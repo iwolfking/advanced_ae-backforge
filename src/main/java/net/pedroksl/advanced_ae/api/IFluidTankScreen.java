@@ -1,6 +1,8 @@
 package net.pedroksl.advanced_ae.api;
 
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fml.DistExecutor;
 import net.pedroksl.advanced_ae.client.widgets.FluidTankSlot;
 
 /**
@@ -20,6 +22,6 @@ public interface IFluidTankScreen {
      * @param isInsert Decides if the sound is of an insertion or extraction.
      */
     default void playDownSound(boolean isInsert) {
-        FluidTankSlot.playDownSound(isInsert);
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> FluidTankSlot.playDownSound(isInsert));
     }
 }

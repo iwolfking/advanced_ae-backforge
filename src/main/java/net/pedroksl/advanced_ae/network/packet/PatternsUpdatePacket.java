@@ -3,10 +3,11 @@ package net.pedroksl.advanced_ae.network.packet;
 import java.util.ArrayList;
 import java.util.List;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
-import net.pedroksl.advanced_ae.client.gui.QuantumCrafterScreen;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
+import net.pedroksl.advanced_ae.client.AAEClientPacketHandlers;
 import net.pedroksl.advanced_ae.network.AddonPacket;
 
 public class PatternsUpdatePacket extends AddonPacket {
@@ -51,9 +52,8 @@ public class PatternsUpdatePacket extends AddonPacket {
 
     @Override
     public void clientPacketData(Player player) {
-        if (Minecraft.getInstance().screen instanceof QuantumCrafterScreen screen) {
-            screen.updateInvalidButtons(this.invalidPatterns);
-            screen.updateEnabledButtons(this.enabledPatterns);
-        }
+        DistExecutor.unsafeRunWhenOn(
+                Dist.CLIENT,
+                () -> () -> AAEClientPacketHandlers.handlePatternsUpdate(this.invalidPatterns, this.enabledPatterns));
     }
 }

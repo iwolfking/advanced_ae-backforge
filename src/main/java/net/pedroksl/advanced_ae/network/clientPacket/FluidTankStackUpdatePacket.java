@@ -1,17 +1,16 @@
 package net.pedroksl.advanced_ae.network.clientPacket;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fluids.FluidStack;
-import net.pedroksl.advanced_ae.api.IFluidTankScreen;
-import net.pedroksl.advanced_ae.client.widgets.FluidTankSlot;
-import net.pedroksl.advanced_ae.gui.ReactionChamberMenu;
+import net.minecraftforge.fml.DistExecutor;
+import net.pedroksl.advanced_ae.client.AAEClientPacketHandlers;
 import net.pedroksl.advanced_ae.network.AddonPacket;
 
 /**
- * Class used to define a packet used to update the client's {@link FluidTankSlot} with
- * the appropriate amount of fluid,
+ * Class used to define a packet used to update the client's fluid tank slot with
+ * the appropriate amount of fluid.
  */
 public class FluidTankStackUpdatePacket extends AddonPacket {
 
@@ -45,13 +44,7 @@ public class FluidTankStackUpdatePacket extends AddonPacket {
 
     @Override
     public void clientPacketData(Player player) {
-        Minecraft.getInstance().execute(() -> {
-            if (player.containerMenu instanceof ReactionChamberMenu menu) {
-                menu.setClientFluid(index, stack);
-            }
-            if (Minecraft.getInstance().screen instanceof IFluidTankScreen screen) {
-                screen.updateFluidTankContents(index, stack);
-            }
-        });
+        DistExecutor.unsafeRunWhenOn(
+                Dist.CLIENT, () -> () -> AAEClientPacketHandlers.handleFluidTankStackUpdate(player, index, stack));
     }
 }

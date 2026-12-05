@@ -2,11 +2,12 @@ package net.pedroksl.advanced_ae.network.packet;
 
 import it.unimi.dsi.fastutil.ints.*;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.pedroksl.advanced_ae.client.gui.QuantumCrafterTermScreen;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
+import net.pedroksl.advanced_ae.client.AAEClientPacketHandlers;
 import net.pedroksl.advanced_ae.network.AddonPacket;
 
 /**
@@ -123,12 +124,9 @@ public class QuantumCrafterTerminalPacket extends AddonPacket {
 
     @Override
     public void clientPacketData(Player player) {
-        if (Minecraft.getInstance().screen instanceof QuantumCrafterTermScreen<?> screen) {
-            if (fullUpdate) {
-                screen.postFullUpdate(this.inventoryId, sortBy, inventorySize, slots, enabledArray, invalidArray);
-            } else {
-                screen.postIncrementalUpdate(this.inventoryId, slots, enabledArray, invalidArray);
-            }
-        }
+        DistExecutor.unsafeRunWhenOn(
+                Dist.CLIENT,
+                () -> () -> AAEClientPacketHandlers.handleQuantumCrafterTerminal(
+                        fullUpdate, inventoryId, sortBy, inventorySize, slots, enabledArray, invalidArray));
     }
 }

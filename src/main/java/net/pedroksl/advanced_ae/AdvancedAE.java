@@ -3,16 +3,8 @@ package net.pedroksl.advanced_ae;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.client.event.ScreenEvent;
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.InterModComms;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.InterModEnqueueEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -59,7 +51,6 @@ public class AdvancedAE {
 
         eventBus.addListener(this::commonSetup);
         eventBus.addListener(this::imc); // Added IMC event listener
-        MinecraftForge.EVENT_BUS.register(this);
 
         eventBus.addListener(AdvancedAE::initUpgrades);
         eventBus.addGenericListener(RecipeType.class, (RegistryEvent.Register event) -> {
@@ -120,36 +111,5 @@ public class AdvancedAE {
 
     public static ResourceLocation makeId(String id) {
         return new ResourceLocation(MOD_ID, id);
-    }
-
-    @SubscribeEvent
-    public void onAdvancedAEScreenOpened(ScreenEvent.InitScreenEvent.Post event) {
-        Object screen = event.getScreen();
-        if (screen == null) return;
-        try {
-            Class<?> aeBase = Class.forName("appeng.client.gui.AEBaseScreen");
-            if (!aeBase.isInstance(screen)) return;
-            Field toolbarField = aeBase.getDeclaredField("verticalToolbar");
-            toolbarField.setAccessible(true);
-            Object toolbar = toolbarField.get(screen);
-            if (toolbar == null) return;
-            Field posField = toolbar.getClass().getDeclaredField("position");
-            posField.setAccessible(true);
-            if (posField.get(toolbar) != null) return;
-            Field styleField = aeBase.getDeclaredField("style");
-            styleField.setAccessible(true);
-            Object style = styleField.get(screen);
-            if (style == null) return;
-            Method getBounds = aeBase.getDeclaredMethod("getBounds", boolean.class);
-            getBounds.setAccessible(true);
-            Object bounds = getBounds.invoke(screen, Boolean.TRUE);
-            Method getWidget = style.getClass().getMethod("getWidget", String.class);
-            Object widgetStyle = getWidget.invoke(style, "verticalToolbar");
-            if (widgetStyle == null) return;
-            Method resolve = widgetStyle.getClass().getMethod("resolve", bounds.getClass());
-            Object point = resolve.invoke(widgetStyle, bounds);
-            if (point != null) posField.set(toolbar, point);
-        } catch (Throwable ignored) {
-        }
     }
 }

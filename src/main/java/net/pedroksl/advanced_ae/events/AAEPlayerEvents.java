@@ -3,7 +3,6 @@ import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.pedroksl.advanced_ae.common.Addons;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -22,7 +21,6 @@ import net.pedroksl.advanced_ae.common.items.armors.*;
 import net.pedroksl.advanced_ae.common.items.upgrades.UpgradeType;
 import net.pedroksl.advanced_ae.network.AAENetworkHandler;
 import net.pedroksl.advanced_ae.network.packet.ItemTrackingPacket;
-import net.pedroksl.advanced_ae.network.packet.KeysPressedPacket;
 
 public class AAEPlayerEvents {
     public static final String NO_KEY_DATA = "aae$nokey";
@@ -32,7 +30,6 @@ public class AAEPlayerEvents {
     public static void init() {
         MinecraftForge.EVENT_BUS.addListener(AAEPlayerEvents::breakSpeed);
         MinecraftForge.EVENT_BUS.addListener(AAEPlayerEvents::playerTickStart);
-        MinecraftForge.EVENT_BUS.addListener(AAEPlayerEvents::playerTickEnd);
         MinecraftForge.EVENT_BUS.addListener(AAEPlayerEvents::onStartTracking);
         MinecraftForge.EVENT_BUS.addListener(AAEPlayerEvents::onLivingHurt);
     }
@@ -170,47 +167,6 @@ public class AAEPlayerEvents {
                     var value = upgrade.getSettings().multiplier * chest.getUpgradeValue(chestStack, upgrade, 0) / 35f;
                     var direction = upKey ? 1 : -1;
                     player.moveRelative(value, new Vec3(0, direction, 0));
-                }
-            }
-        }
-    }
-
-    public static void playerTickEnd(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
-
-        Player player = event.player;
-        if (!(player instanceof ServerPlayer)) {
-            ItemStack bootStack = player.getItemBySlot(EquipmentSlot.FEET);
-            if (bootStack.getItem() instanceof QuantumBoots boots) {
-                if (boots.isUpgradeEnabledAndPowered(bootStack, UpgradeType.FLIGHT_DRIFT)) {
-                    var options = Minecraft.getInstance().options;
-                    var noKey = !options.keyUp.isDown()
-                            && !options.keyRight.isDown()
-                            && !options.keyDown.isDown()
-                            && !options.keyLeft.isDown();
-                    if (player.getPersistentData().getBoolean(NO_KEY_DATA) != noKey) {
-                        // Send packet to server if data on player is different
-                        AAENetworkHandler.INSTANCE.sendToServer(new KeysPressedPacket(NO_KEY_DATA, noKey));
-                        player.getPersistentData().putBoolean(NO_KEY_DATA, noKey);
-                    }
-                }
-            }
-
-            ItemStack chestStack = player.getItemBySlot(EquipmentSlot.CHEST);
-            if (chestStack.getItem() instanceof QuantumChestplate) {
-                var options = Minecraft.getInstance().options;
-                var downKey = options.keyShift.isDown();
-                if (player.getPersistentData().getBoolean(DOWN_KEY_DATA) != downKey) {
-                    // Send packet to server if data on player is different
-                    AAENetworkHandler.INSTANCE.sendToServer(new KeysPressedPacket(DOWN_KEY_DATA, downKey));
-                    player.getPersistentData().putBoolean(DOWN_KEY_DATA, downKey);
-                }
-
-                var upKey = options.keyJump.isDown();
-                if (player.getPersistentData().getBoolean(UP_KEY_DATA) != upKey) {
-                    // Send packet to server if data on player is different
-                    AAENetworkHandler.INSTANCE.sendToServer(new KeysPressedPacket(UP_KEY_DATA, upKey));
-                    player.getPersistentData().putBoolean(UP_KEY_DATA, upKey);
                 }
             }
         }

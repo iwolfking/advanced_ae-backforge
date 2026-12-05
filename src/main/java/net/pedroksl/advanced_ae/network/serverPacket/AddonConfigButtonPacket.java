@@ -3,7 +3,6 @@ package net.pedroksl.advanced_ae.network.serverPacket;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.pedroksl.advanced_ae.api.SettingsRegistry;
-import net.pedroksl.advanced_ae.client.widgets.AddonSettingToggleButton;
 import net.pedroksl.advanced_ae.network.AddonPacket;
 
 import appeng.api.config.Setting;

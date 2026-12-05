@@ -11,7 +11,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.pedroksl.advanced_ae.api.IDirectionalOutputHost;
-import net.pedroksl.advanced_ae.client.screens.OutputDirectionScreen;
 import net.pedroksl.advanced_ae.network.LibNetworkHandler;
 import net.pedroksl.advanced_ae.network.clientPacket.OutputDirectionUpdatePacket;
 import net.pedroksl.advanced_ae.registry.helpers.LibMenus;

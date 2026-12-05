@@ -3,7 +3,6 @@ package net.pedroksl.advanced_ae.network.serverPacket;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.server.level.ServerPlayer;
-import net.pedroksl.advanced_ae.client.Hotkeys;
 import net.pedroksl.advanced_ae.network.AddonPacket;
 import net.pedroksl.advanced_ae.registry.HotkeyRegistry;
 
@@ -35,16 +34,6 @@ public class AddonHotkeyPacket extends AddonPacket {
     public AddonHotkeyPacket(String modId, String hotkey) {
         this.modId = modId;
         this.hotkey = hotkey;
-    }
-
-    /**
-     * Convenience constructor that extracts the needed information from an {@link Hotkeys.AddonHotkey}.
-     * @param hotkey The hotkey that was pressed and need to be handled by the server.
-     */
-    public AddonHotkeyPacket(Object hotkey) {
-        this(
-                ((Hotkeys.AddonHotkey) hotkey).modId(),
-                ((Hotkeys.AddonHotkey) hotkey).name());
     }
 
     @Override

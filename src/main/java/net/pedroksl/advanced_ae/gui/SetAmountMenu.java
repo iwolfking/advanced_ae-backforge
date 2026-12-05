@@ -8,7 +8,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.pedroksl.advanced_ae.api.ISetAmountMenuHost;
-import net.pedroksl.advanced_ae.client.screens.SetAmountScreen;
 import net.pedroksl.advanced_ae.registry.helpers.LibMenus;
 
 import appeng.api.stacks.AEKey;

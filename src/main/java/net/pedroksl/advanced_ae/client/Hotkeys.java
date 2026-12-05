@@ -97,7 +97,7 @@ public class Hotkeys {
          */
         public void check() {
             while (this.mapping().consumeClick()) {
-                AddonPacket message = new AddonHotkeyPacket(this);
+                AddonPacket message = new AddonHotkeyPacket(this.modId, this.name);
                 LibNetworkHandler.INSTANCE.sendToServer(message);
             }
         }

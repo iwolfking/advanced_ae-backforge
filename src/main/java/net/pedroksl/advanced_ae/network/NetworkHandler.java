@@ -11,14 +11,12 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.RunningOnDifferentThreadException;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -26,6 +24,7 @@ import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.event.EventNetworkChannel;
+import net.pedroksl.advanced_ae.client.AAEClientNetwork;
 
 import appeng.core.AppEng;
 import appeng.core.sync.network.TargetPoint;
@@ -59,16 +58,7 @@ public abstract class NetworkHandler {
         ec.registerObject(this);
 
         this.clientHandler =
-                DistExecutor.unsafeRunForDist(() -> () -> NetworkHandler::onPacketData, () -> () -> pkt -> {});
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    private static void onPacketData(AddonPacket packet) {
-        try {
-            packet.clientPacketData(Minecraft.getInstance().player);
-        } catch (final IllegalArgumentException e) {
-            LOG.error("Failed handling packet", e);
-        }
+                DistExecutor.unsafeRunForDist(() -> AAEClientNetwork::createClientHandler, () -> () -> pkt -> {});
     }
 
     /**
@@ -195,12 +185,10 @@ public abstract class NetworkHandler {
      * @param message The packet to send.
      */
     public void sendToServer(AddonPacket message) {
-        assert Minecraft.getInstance().getConnection() != null;
         try {
             var id = getPacketId(message.getClass());
-            Minecraft.getInstance()
-                    .getConnection()
-                    .send(message.toPacket(id, NetworkDirection.PLAY_TO_SERVER, this.channel));
+            Packet<?> packet = message.toPacket(id, NetworkDirection.PLAY_TO_SERVER, this.channel);
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> AAEClientNetwork.sendToServer(packet));
         } catch (Exception e) {
             // Already handled
         }

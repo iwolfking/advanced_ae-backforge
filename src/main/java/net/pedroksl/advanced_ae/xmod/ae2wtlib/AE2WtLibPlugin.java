@@ -2,14 +2,12 @@ package net.pedroksl.advanced_ae.xmod.ae2wtlib;
 
 import net.minecraftforge.registries.ForgeRegistries;
 import net.pedroksl.advanced_ae.AdvancedAE;
-import net.pedroksl.advanced_ae.client.gui.QuantumCrafterWirelessTermScreen;
 import net.pedroksl.advanced_ae.common.definitions.AAEItems;
 import net.pedroksl.advanced_ae.common.helpers.QuantumCrafterWirelessTermMenuHost;
 import net.pedroksl.advanced_ae.gui.QuantumCrafterWirelessTermMenu;
 
 import appeng.api.features.GridLinkables;
 import appeng.api.upgrades.Upgrades;
-import appeng.init.client.InitScreens;
 
 import de.mari_023.ae2wtlib.AE2wtlib;
 import de.mari_023.ae2wtlib.terminal.IUniversalWirelessTerminalItem;

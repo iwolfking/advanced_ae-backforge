@@ -14,6 +14,9 @@ import net.pedroksl.advanced_ae.registry.helpers.LibMenus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
@@ -21,6 +24,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.ScreenEvent;
 import software.bernie.geckolib3.renderers.geo.GeoArmorRenderer;
 
 import net.minecraftforge.common.MinecraftForge;
@@ -56,9 +60,40 @@ public class AAEClient extends AdvancedAE {
                 AAEHotkeys.INSTANCE.checkHotkeys();
             }
         });
+        MinecraftForge.EVENT_BUS.addListener(AAEClient::onAdvancedAEScreenOpened);
 
         AAEClientPlayerEvents.init();
         registerKeyMappings();
+    }
+
+    private static void onAdvancedAEScreenOpened(ScreenEvent.InitScreenEvent.Post event) {
+        Object screen = event.getScreen();
+        if (screen == null) return;
+        try {
+            Class<?> aeBase = Class.forName("appeng.client.gui.AEBaseScreen");
+            if (!aeBase.isInstance(screen)) return;
+            Field toolbarField = aeBase.getDeclaredField("verticalToolbar");
+            toolbarField.setAccessible(true);
+            Object toolbar = toolbarField.get(screen);
+            if (toolbar == null) return;
+            Field posField = toolbar.getClass().getDeclaredField("position");
+            posField.setAccessible(true);
+            if (posField.get(toolbar) != null) return;
+            Field styleField = aeBase.getDeclaredField("style");
+            styleField.setAccessible(true);
+            Object style = styleField.get(screen);
+            if (style == null) return;
+            Method getBounds = aeBase.getDeclaredMethod("getBounds", boolean.class);
+            getBounds.setAccessible(true);
+            Object bounds = getBounds.invoke(screen, Boolean.TRUE);
+            Method getWidget = style.getClass().getMethod("getWidget", String.class);
+            Object widgetStyle = getWidget.invoke(style, "verticalToolbar");
+            if (widgetStyle == null) return;
+            Method resolve = widgetStyle.getClass().getMethod("resolve", bounds.getClass());
+            Object point = resolve.invoke(widgetStyle, bounds);
+            if (point != null) posField.set(toolbar, point);
+        } catch (Throwable ignored) {
+        }
     }
 
     private static void registerKeyMappings() {

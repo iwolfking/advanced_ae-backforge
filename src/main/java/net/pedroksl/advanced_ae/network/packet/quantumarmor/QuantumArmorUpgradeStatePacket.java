@@ -1,10 +1,11 @@
 package net.pedroksl.advanced_ae.network.packet.quantumarmor;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.pedroksl.advanced_ae.client.gui.QuantumArmorConfigScreen;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
+import net.pedroksl.advanced_ae.client.AAEClientPacketHandlers;
 import net.pedroksl.advanced_ae.network.AddonPacket;
 
 public class QuantumArmorUpgradeStatePacket extends AddonPacket {
@@ -32,8 +33,8 @@ public class QuantumArmorUpgradeStatePacket extends AddonPacket {
 
     @Override
     public void clientPacketData(Player player) {
-        if (Minecraft.getInstance().screen instanceof QuantumArmorConfigScreen screen) {
-            screen.refreshList(selectedIndex, stack);
-        }
+        DistExecutor.unsafeRunWhenOn(
+                Dist.CLIENT,
+                () -> () -> AAEClientPacketHandlers.handleQuantumArmorUpgradeState(selectedIndex, stack));
     }
 }

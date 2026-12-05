@@ -4,11 +4,12 @@ import static appeng.api.stacks.AEKey.writeKey;
 
 import java.util.LinkedHashMap;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
-import net.pedroksl.advanced_ae.client.gui.AdvPatternEncoderScreen;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
+import net.pedroksl.advanced_ae.client.AAEClientPacketHandlers;
 import net.pedroksl.advanced_ae.network.AddonPacket;
 
 import appeng.api.stacks.AEKey;
@@ -53,8 +54,7 @@ public class AdvPatternEncoderPacket extends AddonPacket {
 
     @Override
     public void clientPacketData(Player player) {
-        if (Minecraft.getInstance().screen instanceof AdvPatternEncoderScreen encoderGui) {
-            encoderGui.update(this.dirMap);
-        }
+        DistExecutor.unsafeRunWhenOn(
+                Dist.CLIENT, () -> () -> AAEClientPacketHandlers.handleAdvPatternEncoder(this.dirMap));
     }
 }

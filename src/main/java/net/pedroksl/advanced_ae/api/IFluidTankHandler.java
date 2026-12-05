@@ -1,6 +1,5 @@
 package net.pedroksl.advanced_ae.api;
 
-import net.pedroksl.advanced_ae.client.widgets.FluidTankSlot;
 import org.lwjgl.glfw.GLFW;
 
 import net.minecraft.server.level.ServerPlayer;

@@ -3,7 +3,7 @@ package net.pedroksl.advanced_ae;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.pedroksl.advanced_ae.client.AAEClient;
+import net.pedroksl.advanced_ae.client.AAEClientFactory;
 
 @Mod(AdvancedAE.MOD_ID)
 public class AAEBootstrap {
@@ -11,7 +11,7 @@ public class AAEBootstrap {
         var modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
 
         DistExecutor.unsafeRunForDist(
-                () -> () -> new AAEClient(modEventBus),
+                () -> () -> AAEClientFactory.create(modEventBus),
                 () -> AdvancedAE::new
         );
     }

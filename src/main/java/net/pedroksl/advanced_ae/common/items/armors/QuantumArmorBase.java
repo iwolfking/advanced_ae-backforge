@@ -28,7 +28,8 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
-import net.pedroksl.advanced_ae.client.AAEHotkeys;
+import net.minecraftforge.fml.DistExecutor;
+import net.pedroksl.advanced_ae.client.AAEClientFactory;
 import net.pedroksl.advanced_ae.common.definitions.*;
 import net.pedroksl.advanced_ae.common.helpers.AAEColor;
 import net.pedroksl.advanced_ae.common.inventory.QuantumArmorMenuHost;
@@ -104,10 +105,11 @@ public class QuantumArmorBase extends PoweredItem implements IMenuItem, IUpgrade
             ItemStack stack, @NotNull Level context, List<Component> lines, TooltipFlag advancedTooltips) {
         super.appendHoverText(stack, context, lines, advancedTooltips);
 
-        var hotkey = AAEHotkeys.INSTANCE.getHotkeyMapping(AAEHotkeysRegistry.Keys.ARMOR_CONFIG.getId());
+        var hotkey = DistExecutor.unsafeCallWhenOn(
+                Dist.CLIENT,
+                () -> () -> AAEClientFactory.getHotkeyDisplayName(AAEHotkeysRegistry.Keys.ARMOR_CONFIG.getId()));
         if (hotkey != null) {
-            lines.add(AAEText.QuantumArmorHotkeyTooltip.text(
-                            hotkey.mapping().getTranslatedKeyMessage().copy().withStyle(ChatFormatting.GRAY))
+            lines.add(AAEText.QuantumArmorHotkeyTooltip.text(hotkey.withStyle(ChatFormatting.GRAY))
                     .withStyle(ChatFormatting.DARK_GRAY));
         }
 

@@ -7,8 +7,6 @@ import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.pedroksl.advanced_ae.AdvancedAE;
 import net.pedroksl.advanced_ae.api.IDirectionalOutputHost;
-import net.pedroksl.advanced_ae.client.screens.OutputDirectionScreen;
-import net.pedroksl.advanced_ae.client.screens.SetAmountScreen;
 import net.pedroksl.advanced_ae.gui.OutputDirectionMenu;
 import net.pedroksl.advanced_ae.gui.SetAmountMenu;
 

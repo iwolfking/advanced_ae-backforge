@@ -8,7 +8,6 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 import com.mojang.logging.LogUtils;
-import net.pedroksl.advanced_ae.client.Hotkeys;
 import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 

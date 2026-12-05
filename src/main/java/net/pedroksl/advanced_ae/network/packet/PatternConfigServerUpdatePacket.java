@@ -7,10 +7,11 @@ import java.util.LinkedHashMap;
 
 import com.mojang.datafixers.util.Pair;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
-import net.pedroksl.advanced_ae.client.gui.QuantumCrafterConfigPatternScreen;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
+import net.pedroksl.advanced_ae.client.AAEClientPacketHandlers;
 import net.pedroksl.advanced_ae.network.AddonPacket;
 
 import appeng.api.stacks.AEKey;
@@ -52,8 +53,8 @@ public class PatternConfigServerUpdatePacket extends AddonPacket {
 
     @Override
     public void clientPacketData(Player player) {
-        if (Minecraft.getInstance().screen instanceof QuantumCrafterConfigPatternScreen screen) {
-            screen.update(this.inputs, this.output);
-        }
+        DistExecutor.unsafeRunWhenOn(
+                Dist.CLIENT,
+                () -> () -> AAEClientPacketHandlers.handlePatternConfigServerUpdate(this.inputs, this.output));
     }
 }

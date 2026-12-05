@@ -3,8 +3,9 @@ package net.pedroksl.advanced_ae.common.definitions;
 import org.lwjgl.glfw.GLFW;
 
 import net.minecraft.world.level.ItemLike;
+import net.minecraftforge.fml.DistExecutor;
 import net.pedroksl.advanced_ae.AdvancedAE;
-import net.pedroksl.advanced_ae.client.AAEHotkeys;
+import net.pedroksl.advanced_ae.client.AAEClientFactory;
 import net.pedroksl.advanced_ae.common.helpers.ToggleUpgradeCardAction;
 import net.pedroksl.advanced_ae.common.items.upgrades.UpgradeType;
 import net.pedroksl.advanced_ae.registry.HotkeyRegistry;
@@ -14,7 +15,10 @@ public final class AAEHotkeysRegistry extends HotkeyRegistry {
     public static final AAEHotkeysRegistry INSTANCE = new AAEHotkeysRegistry();
 
     AAEHotkeysRegistry() {
-        super(AdvancedAE.MOD_ID, id -> Keys.valueOf(id).getDefaultHotkey(), AAEHotkeys.INSTANCE::registerHotkey);
+        super(
+                AdvancedAE.MOD_ID,
+                id -> Keys.valueOf(id).getDefaultHotkey(),
+                DistExecutor.unsafeRunForDist(() -> AAEClientFactory::hotkeyRegistrar, () -> () -> id -> {}));
     }
 
     public enum Keys {

@@ -1,14 +1,14 @@
 package net.pedroksl.advanced_ae.network.clientPacket;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
-import net.pedroksl.advanced_ae.api.IFluidTankScreen;
-import net.pedroksl.advanced_ae.client.widgets.FluidTankSlot;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
+import net.pedroksl.advanced_ae.client.AAEClientPacketHandlers;
 import net.pedroksl.advanced_ae.network.AddonPacket;
 
 /**
- * Class used to define the packet used to tell the client to trigger sound from a {@link FluidTankSlot} interaction.
+ * Class used to define the packet used to tell the client to trigger sound from a fluid tank slot interaction.
  */
 public class FluidTankClientAudioPacket extends AddonPacket {
 
@@ -37,8 +37,6 @@ public class FluidTankClientAudioPacket extends AddonPacket {
 
     @Override
     public void clientPacketData(Player player) {
-        if (Minecraft.getInstance().screen instanceof IFluidTankScreen screen) {
-            screen.playDownSound(isInsert);
-        }
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> AAEClientPacketHandlers.handleFluidTankAudio(isInsert));
     }
 }
